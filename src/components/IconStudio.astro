@@ -1,0 +1,2401 @@
+---
+import { getCommitHash } from '../lib/buildInfo';
+
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isEn = lang === 'en';
+const commitHash = getCommitHash();
+
+const homeHref = isEn ? 'https://er.zct-studio.cn/en-us/' : 'https://er.zct-studio.cn/zh-cn/';
+const studioZhHref = `${base}/zh-cn/`;
+const studioEnHref = `${base}/en-us/`;
+const docHref = isEn
+  ? 'https://wiki.er.zct-studio.cn/en-us/custom-content/icon-packs/'
+  : 'https://wiki.er.zct-studio.cn/zh-cn/自定义内容/图标包制作/';
+
+const t = isEn
+  ? {
+      pageTitle: 'Icon Pack Studio · Erbium',
+      description:
+        'Create Erbium resource pack icons online: upload PNGs or draw JSON / JSON5 pixel grids with live two-way sync and export a ready-to-use Minecraft resource pack ZIP locally.',
+      title: 'Icon Pack Studio',
+      docLink: 'Icon Pack Docs',
+      packName: 'Pack filename',
+      namespace: 'Namespace',
+      packDesc: 'Pack description',
+      packIcon: 'Pack cover (pack.png)',
+      packIconClear: 'Remove cover',
+      downloadZip: 'Download Pack (.zip)',
+      addJson: '+ Pixel',
+      uploadPng: 'Upload PNG',
+      iconListTitle: 'Icons',
+      iconSearchPlaceholder: 'Filter by ID or name…',
+      duplicateIcon: 'Duplicate',
+      deleteIcon: 'Delete',
+      noMatchIcons: 'No matching icons',
+      iconId: 'Icon path ID',
+      zhLabel: 'Chinese name (optional)',
+      enLabel: 'English name (optional)',
+      canvasTitle: 'Pixel Canvas',
+      jsonTitle: 'Source (Live Sync)',
+      toggleSourceShow: 'Source',
+      toggleSourceHide: 'Hide Source',
+      toolPencil: 'Pencil (B)',
+      toolEraser: 'Eraser (E)',
+      toolFill: 'Fill (G)',
+      toolPick: 'Eyedropper (I)',
+      toolMirror: 'Mirror X (M)',
+      toolUndo: 'Undo (Ctrl+Z)',
+      toolRedo: 'Redo (Ctrl+Y)',
+      toolClear: 'Clear',
+      previewLabel: 'In-game preview',
+      paletteLabel: 'Current Palette',
+      themeColorsLabel: 'Theme-adaptive',
+      presetColorsLabel: 'Quick colors',
+      customColorToggle: 'Custom HSV',
+      addHexBtn: 'Add',
+      pngPreview: 'PNG Icon Preview',
+      replacePng: 'Replace PNG',
+      valid: 'Valid',
+      themeAuto: 'System',
+      themeDark: 'Erbium Dark',
+      themeLight: 'Er₂O₃ Light',
+      pngHint: 'Pure local in your browser · Left-click to paint, right-click to erase, drag PNGs anywhere to import.',
+    }
+  : {
+      pageTitle: '图标包工坊 · Erbium',
+      description:
+        '纯本地在线制作 Erbium 图标资源包：支持上传 PNG 重命名、自制像素画板与 JSON / JSON5 源码双向实时同步、自定义取色器、可选中英翻译并一键打包下载 ZIP。',
+      title: '图标包工坊',
+      docLink: '图标包文档',
+      packName: '资源包文件名',
+      namespace: '命名空间 (namespace)',
+      packDesc: '资源包简介',
+      packIcon: '上传封面 (pack.png)',
+      packIconClear: '移除封面',
+      downloadZip: '打包下载 (.zip)',
+      addJson: '＋ 点阵',
+      uploadPng: '上传 PNG',
+      iconListTitle: '图标列表',
+      iconSearchPlaceholder: '搜索图标 ID 或译名…',
+      duplicateIcon: '复制',
+      deleteIcon: '删除',
+      noMatchIcons: '无匹配图标',
+      iconId: '图标路径 ID',
+      zhLabel: '中文翻译（可选）',
+      enLabel: '英文翻译（可选）',
+      canvasTitle: '像素画板',
+      jsonTitle: '源码（双向实时同步）',
+      toggleSourceShow: '展开源码',
+      toggleSourceHide: '收起源码',
+      toolPencil: '画笔 (B)',
+      toolEraser: '橡皮擦 (E)',
+      toolFill: '油漆桶填充 (G)',
+      toolPick: '吸管取色 (I)',
+      toolMirror: '左右镜像 (M)',
+      toolUndo: '撤销 (Ctrl+Z)',
+      toolRedo: '重做 (Ctrl+Y)',
+      toolClear: '清空',
+      previewLabel: '实机预览',
+      paletteLabel: '当前调色板',
+      themeColorsLabel: '跟随主题色',
+      presetColorsLabel: '常用色板',
+      customColorToggle: '自选颜色',
+      addHexBtn: '添加',
+      pngPreview: 'PNG 图标预览',
+      replacePng: '更换 PNG',
+      valid: '校验通过',
+      themeAuto: '跟随系统',
+      themeDark: 'Erbium 深色',
+      themeLight: 'Er₂O₃ 浅色',
+      pngHint: '纯浏览器本地处理 · 左键绘制、右键擦除，也可直接拖入 PNG 文件批量导入。',
+    };
+---
+
+<!DOCTYPE html>
+<html lang={isEn ? 'en-US' : 'zh-CN'} data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{t.pageTitle}</title>
+    <meta name="description" content={t.description} />
+    <link rel="icon" type="image/png" href={`${base}/proprietary/erbium-logo.png`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const m = document.cookie.match(/(?:^|; )erbium_theme=([^;]+)/);
+        const c = m ? decodeURIComponent(m[1]) : null;
+        if (c === 'dark' || c === 'light') localStorage.setItem('starlight-theme', c);
+        else if (c === 'auto') localStorage.removeItem('starlight-theme');
+        const stored = localStorage.getItem('starlight-theme');
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        const resolved = stored === 'light' || stored === 'dark' ? stored : prefersLight ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', resolved);
+      })();
+    </script>
+  </head>
+  <body data-lang={isEn ? 'en' : 'zh'}>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <a href={homeHref} class="brand">
+            <img class="brand-icon" src={`${base}/proprietary/erbium-logo.png`} alt="Erbium" width="26" height="26" />
+            <span class="brand-text">Erbium</span>
+          </a>
+          <a
+            href={`https://github.com/ZCT-Studio/erbium-studio/commit/${commitHash}`}
+            target="_blank"
+            rel="noreferrer"
+            class="commit-hash"
+            title={`Commit #${commitHash}`}
+          >
+            #{commitHash}
+          </a>
+        </div>
+
+        <div class="header-center">
+          <span class="studio-title">{t.title}</span>
+          <a href={docHref} class="doc-pill">{t.docLink} →</a>
+        </div>
+
+        <div class="header-controls">
+          <a href={docHref} class="icon-link" aria-label={t.docLink} title={t.docLink}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </a>
+
+          <a href="https://github.com/ZCT-Studio/erbium-studio" target="_blank" rel="noreferrer" class="icon-link" aria-label="GitHub" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0.5C5.37 0.5 0 5.87 0 12.5C0 17.8 3.44 22.3 8.21 23.89C8.81 24 9.03 23.63 9.03 23.31C9.03 23.02 9.02 22.07 9.01 21.05C5.67 21.78 4.97 19.63 4.97 19.63C4.42 18.25 3.63 17.88 3.63 17.88C2.55 17.14 3.71 17.15 3.71 17.15C4.91 17.24 5.55 18.39 5.55 18.39C6.62 20.22 8.35 19.69 9.06 19.38C9.17 18.61 9.48 18.08 9.82 17.78C7.16 17.48 4.36 16.45 4.36 11.86C4.36 10.55 4.83 9.48 5.59 8.64C5.47 8.34 5.06 7.12 5.71 5.47C5.71 5.47 6.72 5.15 9.01 6.7C9.97 6.43 10.99 6.3 12.01 6.3C13.03 6.3 14.05 6.43 15.01 6.7C17.3 5.15 18.31 5.47 18.31 5.47C18.96 7.12 18.55 8.34 18.43 8.64C19.19 9.48 19.66 10.55 19.66 11.86C19.66 16.46 16.86 17.48 14.19 17.77C14.62 18.14 15 18.87 15 19.99C15 21.6 14.99 22.9 14.99 23.31C14.99 23.63 15.21 24.01 15.82 23.89C20.58 22.3 24.01 17.8 24.01 12.5C24.01 5.87 18.64 0.5 12 0.5Z"></path>
+            </svg>
+          </a>
+
+          <div class="segmented" role="group" aria-label="Language">
+            <a href={studioZhHref} class={!isEn ? 'active' : ''} data-set-lang="zh-cn">中</a>
+            <a href={studioEnHref} class={isEn ? 'active' : ''} data-set-lang="en-us">EN</a>
+          </div>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="studio-theme-toggle"
+            data-label-auto={t.themeAuto}
+            data-label-dark={t.themeDark}
+            data-label-light={t.themeLight}
+            aria-label={isEn ? 'Cycle theme' : '切换主题'}
+          >
+            <span class="theme-swatch" aria-hidden="true"></span>
+            <span class="theme-label" id="studio-theme-label">{t.themeAuto}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-main" id="studio-dropzone">
+      <!-- Pack Metadata & Export Bar -->
+      <section class="pack-bar">
+        <div class="pack-cover-box">
+          <label class="pack-cover-btn" title={t.packIcon}>
+            <img id="pack-icon-preview" class="hidden" alt="pack.png" />
+            <span id="pack-icon-placeholder" class="pack-cover-placeholder">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>pack.png</span>
+            </span>
+            <input type="file" id="input-pack-icon" accept="image/png" hidden />
+          </label>
+          <button type="button" id="btn-clear-pack-icon" class="pack-cover-clear hidden" aria-label={t.packIconClear} title={t.packIconClear}>×</button>
+        </div>
+
+        <div class="pack-fields">
+          <label class="field">
+            <span>{t.packName}</span>
+            <input type="text" id="pack-name" value="erbium-custom-icons" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>{t.namespace}</span>
+            <input type="text" id="pack-ns" value="my_icons" spellcheck="false" />
+          </label>
+          <label class="field field-wide">
+            <span>{t.packDesc}</span>
+            <input type="text" id="pack-desc" value={isEn ? 'Custom icon pack for Erbium' : 'Erbium 自定义图标包'} />
+          </label>
+        </div>
+        <button type="button" class="btn-primary" id="btn-download-zip">{t.downloadZip}</button>
+      </section>
+
+      <!-- Workspace: Left Searchable Icon List + Right Active Editor -->
+      <div class="studio-workspace">
+        <aside class="icon-sidebar">
+          <div class="icon-sidebar-head">
+            <span class="icon-sidebar-title">{t.iconListTitle} <em id="icon-count-badge">1</em></span>
+            <div class="icon-sidebar-btns">
+              <button type="button" class="btn-secondary btn-xs" id="btn-add-json">{t.addJson}</button>
+              <label class="btn-secondary btn-xs file-btn">
+                <span>{t.uploadPng}</span>
+                <input type="file" id="input-upload-png" accept="image/png" multiple hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="icon-search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+            </svg>
+            <input type="text" id="icon-filter-input" placeholder={t.iconSearchPlaceholder} spellcheck="false" />
+          </div>
+
+          <div
+            class="icon-list"
+            id="icon-tabs"
+            role="listbox"
+            data-dup-label={t.duplicateIcon}
+            data-del-label={t.deleteIcon}
+            data-empty-label={t.noMatchIcons}
+          ></div>
+        </aside>
+
+        <div class="workspace-main">
+          <!-- Active Icon Metadata -->
+          <section class="meta-bar">
+            <label class="field">
+              <span>{t.iconId} <code id="full-id-preview">my_icons:star</code></span>
+              <input type="text" id="icon-id-input" spellcheck="false" placeholder="star / combat/sword" />
+            </label>
+            <label class="field">
+              <span>{t.zhLabel}</span>
+              <input type="text" id="icon-zh-input" placeholder={isEn ? 'e.g. 星星' : '例如：星星'} />
+            </label>
+            <label class="field">
+              <span>{t.enLabel}</span>
+              <input type="text" id="icon-en-input" placeholder="e.g. Star" />
+            </label>
+          </section>
+
+          <!-- Pixel Canvas + Collapsible Bidirectional JSON/JSON5 Editor (Collapsed by default) -->
+          <section class="editor-grid is-source-collapsed" id="json5-editor-pane">
+            <div class="editor-card">
+              <div class="card-head">
+                <h2>{t.canvasTitle}</h2>
+                <div class="canvas-tools">
+                  <!-- Custom Segmented Size Picker (no native <select>) -->
+                  <div class="seg-group" id="size-seg-group" role="group" aria-label="Grid size">
+                    <button type="button" class="seg-btn" data-size="8">8</button>
+                    <button type="button" class="seg-btn" data-size="12">12</button>
+                    <button type="button" class="seg-btn active" data-size="16">16</button>
+                    <button type="button" class="seg-btn" data-size="24">24</button>
+                    <button type="button" class="seg-btn" data-size="32">32</button>
+                  </div>
+                  <!-- Custom Segmented Export Format Picker -->
+                  <div class="seg-group" id="format-seg-group" role="group" aria-label="Export format">
+                    <button type="button" class="seg-btn active" data-format="json">.json</button>
+                    <button type="button" class="seg-btn" data-format="json5">.json5</button>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-secondary btn-xs source-toggle-btn"
+                    id="btn-toggle-preview"
+                    aria-expanded="false"
+                  >
+                    <span>{t.previewLabel} ▾</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary btn-xs source-toggle-btn"
+                    id="btn-toggle-source"
+                    data-show-text={t.toggleSourceShow}
+                    data-hide-text={t.toggleSourceHide}
+                    aria-expanded="false"
+                  >
+                    &lt;/&gt; <span id="source-toggle-label">{t.toggleSourceShow}</span>
+                  </button>
+                </div>
+              </div>
+
+          <!-- Custom Drawing Toolbar -->
+          <div class="draw-toolbar">
+            <div class="tool-group">
+              <button type="button" class="tool-btn active" data-tool="pencil" title={t.toolPencil} aria-label={t.toolPencil}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+              <button type="button" class="tool-btn" data-tool="eraser" title={t.toolEraser} aria-label={t.toolEraser}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+              </button>
+              <button type="button" class="tool-btn" data-tool="fill" title={t.toolFill} aria-label={t.toolFill}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+              </button>
+              <button type="button" class="tool-btn" data-tool="eyedropper" title={t.toolPick} aria-label={t.toolPick}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+              </button>
+            </div>
+
+            <div class="tool-group">
+              <button type="button" class="tool-btn" id="btn-mirror-x" title={t.toolMirror} aria-label={t.toolMirror}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="3 2"/><polygon points="8 7 3 12 8 17 8 7"/><polygon points="16 7 21 12 16 17 16 7"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="btn-undo" title={t.toolUndo} aria-label={t.toolUndo}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="btn-redo" title={t.toolRedo} aria-label={t.toolRedo}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="btn-clear-grid" title={t.toolClear} aria-label={t.toolClear}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas + Collapsible Real-size Live Preview -->
+          <div class="canvas-stage">
+            <canvas id="pixel-canvas" width="320" height="320"></canvas>
+            <div class="live-preview-strip hidden" id="live-preview-strip">
+              <div class="preview-chips">
+                <span class="preview-box" title="16×16"><canvas id="preview-16" width="16" height="16"></canvas><em>16px</em></span>
+                <span class="preview-box" title="32×32"><canvas id="preview-32" width="32" height="32"></canvas><em>32px</em></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Palette -->
+          <div class="color-section">
+            <div class="section-subhead">
+              <span>{t.paletteLabel}</span>
+            </div>
+            <div class="palette-bar" id="palette-bar"></div>
+          </div>
+
+          <!-- Theme Adaptive + Curated Swatches + Floating HSV Tooltip Popover -->
+          <div class="color-section">
+            <div class="section-subhead">
+              <span>{t.themeColorsLabel}</span>
+              <div class="hsv-anchor" id="hsv-anchor">
+                <button type="button" class="mini-toggle" id="btn-toggle-hsv" aria-expanded="false">{t.customColorToggle} ▾</button>
+                <div class="hsv-popover hidden" id="hsv-panel" role="dialog" aria-label={t.customColorToggle}>
+                  <div class="hsv-sv-wrap" id="hsv-sv-wrap">
+                    <canvas id="hsv-sv-canvas" width="240" height="128"></canvas>
+                    <span class="hsv-cursor" id="hsv-cursor"></span>
+                  </div>
+                  <div class="hsv-hue-wrap" id="hsv-hue-wrap">
+                    <div class="hsv-hue-bar"></div>
+                    <span class="hsv-hue-thumb" id="hsv-hue-thumb"></span>
+                  </div>
+                  <div class="hsv-foot">
+                    <span class="hsv-preview-dot" id="hsv-preview-dot"></span>
+                    <input type="text" id="hsv-hex-input" value="#FFADC9" maxlength="9" spellcheck="false" aria-label="Hex color" />
+                    <button type="button" class="btn-primary btn-sm" id="btn-add-hsv-color">{t.addHexBtn}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="theme-token-row">
+              <button type="button" class="token-pill" data-add-val="${accent}"><i data-token-dot="accent"></i>accent</button>
+              <button type="button" class="token-pill" data-add-val="${ink}"><i data-token-dot="ink"></i>ink</button>
+              <button type="button" class="token-pill" data-add-val="${muted}"><i data-token-dot="muted"></i>muted</button>
+              <button type="button" class="token-pill" data-add-val="${warning}"><i data-token-dot="warning"></i>warning</button>
+              <button type="button" class="token-pill" data-add-val="${highlight}"><i data-token-dot="highlight"></i>highlight</button>
+            </div>
+
+            <div class="preset-swatch-row" aria-label={t.presetColorsLabel}>
+              {['#FFFFFF', '#1A121A', '#FF636D', '#FFA152', '#FFDF57', '#6EE7B7', '#38BDF8', '#818CF8', '#C084FC', '#FFADC9', '#C83D7B', '#A67D93'].map((hex) => (
+                <button
+                  type="button"
+                  class="preset-dot"
+                  data-add-val={hex}
+                  style={`background:${hex}`}
+                  title={hex}
+                  aria-label={hex}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-card source-card hidden" id="source-editor-card">
+          <div class="card-head">
+            <h2>{t.jsonTitle}</h2>
+            <span class="json-status is-ok" id="json-status" data-ok-text={t.valid}>{t.valid}</span>
+          </div>
+          <textarea id="json5-textarea" class="json5-textarea" spellcheck="false"></textarea>
+        </div>
+      </section>
+
+          <!-- PNG Preview Pane -->
+          <section class="png-pane hidden" id="png-editor-pane">
+            <div class="editor-card png-card">
+              <div class="card-head">
+                <h2>{t.pngPreview}</h2>
+                <label class="btn-ghost file-btn">
+                  <span>{t.replacePng}</span>
+                  <input type="file" id="input-replace-png" accept="image/png" hidden />
+                </label>
+              </div>
+              <div class="png-stage">
+                <img id="png-preview-img" alt="PNG icon preview" />
+                <div class="png-meta" id="png-meta"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <p class="studio-hint">{t.pngHint}</p>
+    </main>
+
+    <script>
+      /* ===================================================================
+         Theme Sync (3-state Auto / Dark / Light synced with Landing & Wiki)
+         =================================================================== */
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('studio-theme-toggle');
+      const themeLabel = document.getElementById('studio-theme-label');
+      const media = window.matchMedia('(prefers-color-scheme: light)');
+      type ThemeMode = 'auto' | 'dark' | 'light';
+
+      function writeSharedCookie(name: string, value: string) {
+        const host = window.location.hostname;
+        const isProd = host === 'er.zct-studio.cn' || host.endsWith('.er.zct-studio.cn');
+        const domain = isProd ? '; Domain=.er.zct-studio.cn; Secure' : '';
+        document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${domain}`;
+      }
+
+      function readSharedCookie(name: string): string | null {
+        const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`));
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          const lang = a.dataset.setLang;
+          if (lang) {
+            writeSharedCookie('erbium_lang', lang);
+            localStorage.setItem('erbium_lang', lang);
+          }
+        });
+      });
+
+      function getStoredMode(): ThemeMode {
+        const raw = readSharedCookie('erbium_theme') ?? localStorage.getItem('starlight-theme');
+        return raw === 'dark' || raw === 'light' ? raw : 'auto';
+      }
+
+      function updateTokenDots() {
+        document.querySelectorAll<HTMLElement>('[data-token-dot]').forEach((el) => {
+          const tok = el.dataset.tokenDot ?? 'accent';
+          const col = resolveThemeColor(`\${${tok}}`);
+          if (col) el.style.backgroundColor = col;
+        });
+      }
+
+      function applyTheme(mode: ThemeMode) {
+        const resolved = mode === 'auto' ? (media.matches ? 'light' : 'dark') : mode;
+        root.setAttribute('data-theme', resolved);
+        if (themeBtn && themeLabel) {
+          themeBtn.setAttribute('data-mode', mode);
+          themeLabel.textContent =
+            mode === 'dark'
+              ? themeBtn.getAttribute('data-label-dark') || 'Erbium Dark'
+              : mode === 'light'
+                ? themeBtn.getAttribute('data-label-light') || 'Er₂O₃ Light'
+                : themeBtn.getAttribute('data-label-auto') || 'System';
+        }
+        updateTokenDots();
+        renderPalette();
+        renderCanvas();
+        renderIconTabs();
+      }
+
+      themeBtn?.addEventListener('click', () => {
+        const cur = getStoredMode();
+        const next: ThemeMode = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto';
+        writeSharedCookie('erbium_theme', next);
+        if (next === 'auto') localStorage.removeItem('starlight-theme');
+        else localStorage.setItem('starlight-theme', next);
+        applyTheme(next);
+      });
+      media.addEventListener('change', () => {
+        if (getStoredMode() === 'auto') applyTheme('auto');
+      });
+
+      /* ===================================================================
+         Icon Pack State & Templates
+         =================================================================== */
+      interface Json5IconItem {
+        uid: string;
+        kind: 'json5';
+        id: string;
+        zhName: string;
+        enName: string;
+        width: number;
+        height: number;
+        palette: Record<string, string | null>;
+        pixels: string[];
+        rawJson5: string;
+        undoStack: string[][];
+        redoStack: string[][];
+      }
+
+      interface PngIconItem {
+        uid: string;
+        kind: 'png';
+        id: string;
+        zhName: string;
+        enName: string;
+        width: number;
+        height: number;
+        bytes: Uint8Array;
+        dataUrl: string;
+      }
+
+      type PackIcon = Json5IconItem | PngIconItem;
+      type JsonExportFormat = 'json' | 'json5';
+      type DrawTool = 'pencil' | 'eraser' | 'fill' | 'eyedropper';
+
+      let jsonFormat: JsonExportFormat = 'json';
+      let currentTool: DrawTool = 'pencil';
+      let mirrorX = false;
+
+      function serializeIcon(width: number, height: number, palette: Record<string, string | null>, pixels: string[]): string {
+        if (jsonFormat === 'json') {
+          const palEntries = Object.entries(palette);
+          const palLines = palEntries.map(([k, v], idx) => {
+            const val = v === null ? 'null' : JSON.stringify(v);
+            const comma = idx < palEntries.length - 1 ? ',' : '';
+            return `    ${JSON.stringify(k)}: ${val}${comma}`;
+          });
+          const pixLines = pixels.map((row, idx) => {
+            const comma = idx < pixels.length - 1 ? ',' : '';
+            return `    ${JSON.stringify(row)}${comma}`;
+          });
+          return `{\n  "size": "${width}x${height}",\n  "palette": {\n${palLines.join('\n')}\n  },\n  "pixels": [\n${pixLines.join('\n')}\n  ]\n}\n`;
+        }
+        const palLines = Object.entries(palette).map(([k, v]) => {
+          const val = v === null ? 'null' : JSON.stringify(v);
+          return `    ${JSON.stringify(k)}: ${val},`;
+        });
+        const pixLines = pixels.map((row) => `    ${JSON.stringify(row)},`);
+        return `{\n  // Erbium JSON5 Icon\n  size: "${width}x${height}",\n  palette: {\n${palLines.join('\n')}\n  },\n  pixels: [\n${pixLines.join('\n')}\n  ],\n}\n`;
+      }
+
+      function createDefaultJsonIcon(id = 'icon_1', zhName = '', enName = ''): Json5IconItem {
+        const palette: Record<string, string | null> = { '.': null, a: '${accent}', i: '${ink}' };
+        const pixels = Array.from({ length: 16 }, () => '.'.repeat(16));
+        return {
+          uid: crypto.randomUUID?.() ?? String(Date.now() + Math.random()),
+          kind: 'json5',
+          id,
+          zhName,
+          enName,
+          width: 16,
+          height: 16,
+          palette,
+          pixels,
+          rawJson5: serializeIcon(16, 16, palette, pixels),
+          undoStack: [],
+          redoStack: [],
+        };
+      }
+
+      let icons: PackIcon[] = [createDefaultJsonIcon()];
+      let activeUid = icons[0].uid;
+      let activeSymbol = 'a';
+      let isPainting = false;
+      let paintSymbol = 'a';
+      let strokeSnapshot: string[] | null = null;
+      let packIconBytes: Uint8Array | null = null;
+
+      /* ===================================================================
+         Theme Token Resolver & Loose JSON5 Parser
+         =================================================================== */
+      function resolveThemeColor(value: string | null): string | null {
+        if (value === null) return null;
+        const isLight = root.getAttribute('data-theme') === 'light';
+        if (value.startsWith('${') && value.endsWith('}')) {
+          const token = value.slice(2, -1).trim().toLowerCase().replace(/[_-]/g, '');
+          const darkMap: Record<string, string> = {
+            accent: '#ffadc9',
+            ink: '#ffedf5',
+            text: '#ffedf5',
+            muted: '#d3a4ba',
+            warning: '#ffdf57',
+            border: '#654458',
+            surface: '#160f15',
+            highlight: '#fff1f8',
+            active: '#54334a',
+          };
+          const lightMap: Record<string, string> = {
+            accent: '#c83d7b',
+            ink: '#492b3c',
+            text: '#492b3c',
+            muted: '#7f526c',
+            warning: '#b06200',
+            border: '#e2b5cf',
+            surface: '#f8edf3',
+            highlight: '#9f2760',
+            active: '#f3dce8',
+          };
+          return (isLight ? lightMap : darkMap)[token] ?? (isLight ? '#c83d7b' : '#ffadc9');
+        }
+        if (/^#[0-9a-fA-F]{6}$/.test(value)) return value;
+        if (/^#[0-9a-fA-F]{8}$/.test(value)) return `#${value.slice(3)}${value.slice(1, 3)}`;
+        return null;
+      }
+
+      function parseJson5Loose(src: string): unknown {
+        let out = '';
+        let i = 0;
+        let inStr: string | null = null;
+        while (i < src.length) {
+          const ch = src[i];
+          const next = src[i + 1];
+          if (inStr) {
+            out += ch;
+            if (ch === '\\' && i + 1 < src.length) {
+              out += next;
+              i += 2;
+              continue;
+            }
+            if (ch === inStr) inStr = null;
+            i++;
+            continue;
+          }
+          if (ch === '"' || ch === "'") {
+            inStr = ch;
+            out += '"';
+            i++;
+            continue;
+          }
+          if (ch === '/' && next === '/') {
+            while (i < src.length && src[i] !== '\n') i++;
+            continue;
+          }
+          if (ch === '/' && next === '*') {
+            i += 2;
+            while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++;
+            i += 2;
+            continue;
+          }
+          out += ch;
+          i++;
+        }
+        out = out
+          .replace(/([{,]\s*)([A-Za-z_$][\w$-]*)(\s*:)/g, '$1"$2"$3')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(out);
+      }
+
+      function validateAndParseIconJson5(src: string) {
+        if (src.length > 65536) throw new Error('Exceeds 64 KiB limit');
+        const obj = parseJson5Loose(src) as Record<string, unknown>;
+        if (!obj || typeof obj !== 'object') throw new Error('Root must be an object');
+        if (typeof obj.size !== 'string') throw new Error('Missing "size"');
+        const parts = obj.size.trim().toLowerCase().split('x');
+        if (parts.length !== 2) throw new Error('Invalid size (expected WxH)');
+        const width = Number.parseInt(parts[0], 10);
+        const height = Number.parseInt(parts[1], 10);
+        if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 64 || height > 64) {
+          throw new Error('Size must be 1x1..64x64');
+        }
+        if (!obj.palette || typeof obj.palette !== 'object' || Array.isArray(obj.palette)) {
+          throw new Error('Missing "palette"');
+        }
+        const palette: Record<string, string | null> = {};
+        for (const [k, v] of Object.entries(obj.palette as Record<string, unknown>)) {
+          if (k.length !== 1) throw new Error(`Key must be 1 char: "${k}"`);
+          if (v === null) {
+            palette[k] = null;
+          } else if (typeof v === 'string') {
+            const val = v.trim();
+            if (!(/^#[0-9a-fA-F]{6}$/.test(val) || /^#[0-9a-fA-F]{8}$/.test(val) || /^\$\{[^}]+\}$/.test(val))) {
+              throw new Error(`Invalid color "${val}"`);
+            }
+            palette[k] = val;
+          } else {
+            throw new Error(`Invalid value for "${k}"`);
+          }
+        }
+        if (!Array.isArray(obj.pixels) || obj.pixels.length !== height) {
+          throw new Error(`"pixels" needs ${height} rows`);
+        }
+        const pixels: string[] = [];
+        for (let r = 0; r < obj.pixels.length; r++) {
+          const row = obj.pixels[r];
+          if (typeof row !== 'string' || row.length !== width) {
+            throw new Error(`Row ${r + 1} needs length ${width}`);
+          }
+          for (const ch of row) {
+            if (!(ch in palette)) throw new Error(`Unknown "${ch}" at row ${r + 1}`);
+          }
+          pixels.push(row);
+        }
+        return { width, height, palette, pixels };
+      }
+
+      /* ===================================================================
+         DOM Refs & Helpers
+         =================================================================== */
+      const packNameInput = document.getElementById('pack-name') as HTMLInputElement;
+      const packNsInput = document.getElementById('pack-ns') as HTMLInputElement;
+      const packDescInput = document.getElementById('pack-desc') as HTMLInputElement;
+      const iconTabsEl = document.getElementById('icon-tabs')!;
+      const iconCountBadge = document.getElementById('icon-count-badge')!;
+      const iconFilterInput = document.getElementById('icon-filter-input') as HTMLInputElement;
+      const iconIdInput = document.getElementById('icon-id-input') as HTMLInputElement;
+      const iconZhInput = document.getElementById('icon-zh-input') as HTMLInputElement;
+      const iconEnInput = document.getElementById('icon-en-input') as HTMLInputElement;
+      const fullIdPreview = document.getElementById('full-id-preview')!;
+      const json5Pane = document.getElementById('json5-editor-pane')!;
+      const pngPane = document.getElementById('png-editor-pane')!;
+      const canvas = document.getElementById('pixel-canvas') as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d')!;
+      const preview16 = document.getElementById('preview-16') as HTMLCanvasElement;
+      const preview32 = document.getElementById('preview-32') as HTMLCanvasElement;
+      const paletteBar = document.getElementById('palette-bar')!;
+      const jsonTextarea = document.getElementById('json5-textarea') as HTMLTextAreaElement;
+      const jsonStatus = document.getElementById('json-status')!;
+      const pngPreviewImg = document.getElementById('png-preview-img') as HTMLImageElement;
+      const pngMetaEl = document.getElementById('png-meta')!;
+
+      function sanitizeId(raw: string): string {
+        return raw.trim().toLowerCase().replace(/[^a-z0-9_./-]/g, '_').replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+      }
+
+      function sanitizeNs(raw: string): string {
+        return raw.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '_') || 'my_icons';
+      }
+
+      function getActive(): PackIcon | undefined {
+        return icons.find((x) => x.uid === activeUid) ?? icons[0];
+      }
+
+      function getTransparentKey(item: Json5IconItem): string {
+        return Object.keys(item.palette).find((k) => item.palette[k] === null) ?? '.';
+      }
+
+      function pushUndo(item: Json5IconItem, snapshot: string[]) {
+        item.undoStack.push(snapshot);
+        if (item.undoStack.length > 40) item.undoStack.shift();
+        item.redoStack = [];
+      }
+
+      function updateFullIdPreview() {
+        const cur = getActive();
+        if (!cur) return;
+        fullIdPreview.textContent = `${sanitizeNs(packNsInput.value)}:${sanitizeId(cur.id) || 'icon'}`;
+      }
+
+      function drawItemToCanvas(item: Json5IconItem, target: HTMLCanvasElement) {
+        const g = target.getContext('2d')!;
+        g.clearRect(0, 0, target.width, target.height);
+        const sx = target.width / item.width;
+        const sy = target.height / item.height;
+        for (let y = 0; y < item.height; y++) {
+          for (let x = 0; x < item.width; x++) {
+            const sym = item.pixels[y]?.[x];
+            const col = resolveThemeColor(item.palette[sym] ?? null);
+            if (col) {
+              g.fillStyle = col;
+              g.fillRect(Math.floor(x * sx), Math.floor(y * sy), Math.ceil(sx), Math.ceil(sy));
+            }
+          }
+        }
+      }
+
+      function renderMiniDataUrl(item: Json5IconItem): string {
+        const c = document.createElement('canvas');
+        c.width = item.width;
+        c.height = item.height;
+        drawItemToCanvas(item, c);
+        return c.toDataURL();
+      }
+
+      function renderIconTabs() {
+        iconCountBadge.textContent = String(icons.length);
+        const query = (iconFilterInput?.value ?? '').trim().toLowerCase();
+        const filtered = query
+          ? icons.filter(
+              (item) =>
+                item.id.toLowerCase().includes(query) ||
+                item.zhName.toLowerCase().includes(query) ||
+                item.enName.toLowerCase().includes(query),
+            )
+          : icons;
+
+        iconTabsEl.innerHTML = '';
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'icon-list-empty';
+          empty.textContent = iconTabsEl.dataset.emptyLabel ?? 'No matching icons';
+          iconTabsEl.appendChild(empty);
+          return;
+        }
+
+        const dupLabel = iconTabsEl.dataset.dupLabel ?? 'Duplicate';
+        const delLabel = iconTabsEl.dataset.delLabel ?? 'Delete';
+
+        filtered.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = `icon-row${item.uid === activeUid ? ' active' : ''}`;
+          row.setAttribute('role', 'option');
+          row.setAttribute('aria-selected', String(item.uid === activeUid));
+
+          const thumb = document.createElement('span');
+          thumb.className = 'icon-row-thumb';
+          const img = document.createElement('img');
+          img.src = item.kind === 'png' ? item.dataUrl : renderMiniDataUrl(item);
+          img.width = 22;
+          img.height = 22;
+          img.alt = item.id;
+          thumb.appendChild(img);
+
+          const info = document.createElement('div');
+          info.className = 'icon-row-info';
+          const nameLine = document.createElement('div');
+          nameLine.className = 'icon-row-id';
+          nameLine.textContent = item.id || 'unnamed';
+          const subLine = document.createElement('div');
+          subLine.className = 'icon-row-sub';
+          const badge = document.createElement('em');
+          badge.textContent = item.kind === 'png' ? 'PNG' : jsonFormat.toUpperCase();
+          subLine.appendChild(badge);
+          const trans = [item.zhName.trim(), item.enName.trim()].filter(Boolean).join(' · ');
+          if (trans) {
+            const transSpan = document.createElement('span');
+            transSpan.textContent = trans;
+            subLine.appendChild(transSpan);
+          }
+          info.append(nameLine, subLine);
+
+          const actions = document.createElement('div');
+          actions.className = 'icon-row-actions';
+
+          const dup = document.createElement('button');
+          dup.type = 'button';
+          dup.className = 'icon-row-btn';
+          dup.title = dupLabel;
+          dup.setAttribute('aria-label', dupLabel);
+          dup.textContent = '⧉';
+          dup.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const copyId = `${item.id || 'icon'}_copy`;
+            const cloned: PackIcon =
+              item.kind === 'png'
+                ? { ...item, uid: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), id: copyId, bytes: new Uint8Array(item.bytes) }
+                : {
+                    ...item,
+                    uid: crypto.randomUUID?.() ?? String(Date.now() + Math.random()),
+                    id: copyId,
+                    palette: { ...item.palette },
+                    pixels: [...item.pixels],
+                    undoStack: [],
+                    redoStack: [],
+                  };
+            const idx = icons.findIndex((x) => x.uid === item.uid);
+            icons.splice(idx + 1, 0, cloned);
+            activeUid = cloned.uid;
+            syncEditorToActive();
+          });
+          actions.appendChild(dup);
+
+          if (icons.length > 1) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'icon-row-btn is-del';
+            del.title = delLabel;
+            del.setAttribute('aria-label', delLabel);
+            del.textContent = '×';
+            del.addEventListener('click', (e) => {
+              e.stopPropagation();
+              icons = icons.filter((x) => x.uid !== item.uid);
+              if (activeUid === item.uid) activeUid = icons[0].uid;
+              syncEditorToActive();
+            });
+            actions.appendChild(del);
+          }
+
+          row.append(thumb, info, actions);
+          row.addEventListener('click', () => {
+            activeUid = item.uid;
+            syncEditorToActive();
+          });
+          iconTabsEl.appendChild(row);
+        });
+      }
+
+      iconFilterInput?.addEventListener('input', renderIconTabs);
+
+      function setTool(tool: DrawTool) {
+        currentTool = tool;
+        document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tool === tool);
+        });
+      }
+
+      function renderPalette() {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        paletteBar.innerHTML = '';
+        if (!(activeSymbol in cur.palette)) {
+          activeSymbol = Object.keys(cur.palette).find((k) => cur.palette[k] !== null) ?? '.';
+        }
+        for (const [sym, val] of Object.entries(cur.palette)) {
+          const chip = document.createElement('div');
+          chip.className = `pal-chip${sym === activeSymbol && currentTool !== 'eraser' ? ' active' : ''}`;
+          const swatch = document.createElement('span');
+          swatch.className = `pal-swatch${val === null ? ' is-transparent' : ''}`;
+          const cssCol = resolveThemeColor(val);
+          if (cssCol) swatch.style.backgroundColor = cssCol;
+          const label = document.createElement('span');
+          label.textContent = val === null ? `${sym} 透明` : `${sym} ${val}`;
+          chip.append(swatch, label);
+          chip.addEventListener('click', () => {
+            activeSymbol = sym;
+            if (val === null) setTool('eraser');
+            else if (currentTool === 'eraser') setTool('pencil');
+            renderPalette();
+          });
+          paletteBar.appendChild(chip);
+        }
+      }
+
+      function renderCanvas() {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        const size = 320;
+        const cellW = size / cur.width;
+        const cellH = size / cur.height;
+        const isLight = root.getAttribute('data-theme') === 'light';
+
+        ctx.clearRect(0, 0, size, size);
+        for (let y = 0; y < cur.height; y++) {
+          for (let x = 0; x < cur.width; x++) {
+            const even = (x + y) % 2 === 0;
+            ctx.fillStyle = isLight ? (even ? '#f4e6ee' : '#fbf3f7') : even ? '#1a121a' : '#221620';
+            ctx.fillRect(x * cellW, y * cellH, Math.ceil(cellW), Math.ceil(cellH));
+
+            const sym = cur.pixels[y]?.[x];
+            const col = resolveThemeColor(cur.palette[sym] ?? null);
+            if (col) {
+              ctx.fillStyle = col;
+              ctx.fillRect(x * cellW, y * cellH, Math.ceil(cellW), Math.ceil(cellH));
+            }
+          }
+        }
+
+        ctx.strokeStyle = isLight ? 'rgba(73,43,60,0.11)' : 'rgba(255,237,245,0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 1; x < cur.width; x++) {
+          const px = Math.round(x * cellW) + 0.5;
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, size);
+        }
+        for (let y = 1; y < cur.height; y++) {
+          const py = Math.round(y * cellH) + 0.5;
+          ctx.moveTo(0, py);
+          ctx.lineTo(size, py);
+        }
+        ctx.stroke();
+
+        // Mirror center guide line
+        if (mirrorX) {
+          ctx.strokeStyle = isLight ? 'rgba(200,61,123,0.45)' : 'rgba(255,173,201,0.45)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(size / 2 + 0.5, 0);
+          ctx.lineTo(size / 2 + 0.5, size);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        drawItemToCanvas(cur, preview16);
+        drawItemToCanvas(cur, preview32);
+      }
+
+      function setStatusOk(msg?: string) {
+        jsonStatus.className = 'json-status is-ok';
+        jsonStatus.textContent = msg ?? jsonStatus.dataset.okText ?? 'OK';
+      }
+
+      function setStatusErr(msg: string) {
+        jsonStatus.className = 'json-status is-err';
+        jsonStatus.textContent = msg;
+      }
+
+      function commitPixelChange(cur: Json5IconItem) {
+        cur.rawJson5 = serializeIcon(cur.width, cur.height, cur.palette, cur.pixels);
+        jsonTextarea.value = cur.rawJson5;
+        setStatusOk();
+        renderCanvas();
+        renderIconTabs();
+      }
+
+      function syncSizeButtons(cur: Json5IconItem) {
+        document.querySelectorAll<HTMLButtonElement>('#size-seg-group .seg-btn').forEach((btn) => {
+          const n = Number(btn.dataset.size);
+          btn.classList.toggle('active', cur.width === n && cur.height === n);
+        });
+      }
+
+      function syncEditorToActive() {
+        const cur = getActive();
+        if (!cur) return;
+        iconIdInput.value = cur.id;
+        iconZhInput.value = cur.zhName;
+        iconEnInput.value = cur.enName;
+        updateFullIdPreview();
+        renderIconTabs();
+
+        if (cur.kind === 'json5') {
+          json5Pane.classList.remove('hidden');
+          pngPane.classList.add('hidden');
+          syncSizeButtons(cur);
+          jsonTextarea.value = cur.rawJson5;
+          setStatusOk();
+          renderPalette();
+          renderCanvas();
+        } else {
+          json5Pane.classList.add('hidden');
+          pngPane.classList.remove('hidden');
+          pngPreviewImg.src = cur.dataUrl;
+          pngMetaEl.textContent = `${cur.width} × ${cur.height} px · ${(cur.bytes.length / 1024).toFixed(1)} KiB`;
+        }
+      }
+
+      function setPixel(cur: Json5IconItem, x: number, y: number, sym: string): boolean {
+        if (x < 0 || y < 0 || x >= cur.width || y >= cur.height) return false;
+        let changed = false;
+        const row = cur.pixels[y];
+        if (row && row[x] !== sym) {
+          cur.pixels[y] = row.slice(0, x) + sym + row.slice(x + 1);
+          changed = true;
+        }
+        if (mirrorX) {
+          const mx = cur.width - 1 - x;
+          const mRow = cur.pixels[y];
+          if (mRow && mRow[mx] !== sym) {
+            cur.pixels[y] = mRow.slice(0, mx) + sym + mRow.slice(mx + 1);
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function floodFill(cur: Json5IconItem, startX: number, startY: number, replacement: string) {
+        const target = cur.pixels[startY]?.[startX];
+        if (target === undefined || target === replacement) return;
+        pushUndo(cur, [...cur.pixels]);
+        const stack: Array<[number, number]> = [[startX, startY]];
+        const visited = new Set<string>();
+        while (stack.length > 0) {
+          const [x, y] = stack.pop()!;
+          const key = `${x},${y}`;
+          if (visited.has(key) || x < 0 || y < 0 || x >= cur.width || y >= cur.height) continue;
+          if (cur.pixels[y][x] !== target) continue;
+          visited.add(key);
+          const row = cur.pixels[y];
+          cur.pixels[y] = row.slice(0, x) + replacement + row.slice(x + 1);
+          stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+        commitPixelChange(cur);
+      }
+
+      function getCanvasCell(clientX: number, clientY: number, cur: Json5IconItem): [number, number] | null {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.floor(((clientX - rect.left) / rect.width) * cur.width);
+        const y = Math.floor(((clientY - rect.top) / rect.height) * cur.height);
+        if (x < 0 || y < 0 || x >= cur.width || y >= cur.height) return null;
+        return [x, y];
+      }
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('pointerdown', (e) => {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        const cell = getCanvasCell(e.clientX, e.clientY, cur);
+        if (!cell) return;
+        const [x, y] = cell;
+        const transparentKey = getTransparentKey(cur);
+
+        if (e.button === 2) {
+          canvas.setPointerCapture(e.pointerId);
+          isPainting = true;
+          paintSymbol = transparentKey;
+          strokeSnapshot = [...cur.pixels];
+          if (setPixel(cur, x, y, paintSymbol)) commitPixelChange(cur);
+          return;
+        }
+
+        if (currentTool === 'eyedropper') {
+          const picked = cur.pixels[y]?.[x];
+          if (picked && picked in cur.palette) {
+            activeSymbol = picked;
+            setTool(cur.palette[picked] === null ? 'eraser' : 'pencil');
+            renderPalette();
+          }
+          return;
+        }
+
+        if (currentTool === 'fill') {
+          floodFill(cur, x, y, activeSymbol);
+          return;
+        }
+
+        canvas.setPointerCapture(e.pointerId);
+        isPainting = true;
+        paintSymbol = currentTool === 'eraser' ? transparentKey : activeSymbol;
+        strokeSnapshot = [...cur.pixels];
+        if (setPixel(cur, x, y, paintSymbol)) commitPixelChange(cur);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isPainting) return;
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        const cell = getCanvasCell(e.clientX, e.clientY, cur);
+        if (!cell) return;
+        if (setPixel(cur, cell[0], cell[1], paintSymbol)) commitPixelChange(cur);
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (isPainting && strokeSnapshot) {
+          const cur = getActive();
+          if (cur && cur.kind === 'json5' && strokeSnapshot.join('\n') !== cur.pixels.join('\n')) {
+            pushUndo(cur, strokeSnapshot);
+          }
+        }
+        isPainting = false;
+        strokeSnapshot = null;
+      });
+
+      // Toolbar actions & keyboard shortcuts
+      document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((btn) => {
+        btn.addEventListener('click', () => setTool((btn.dataset.tool as DrawTool) ?? 'pencil'));
+      });
+
+      const mirrorBtn = document.getElementById('btn-mirror-x');
+      mirrorBtn?.addEventListener('click', () => {
+        mirrorX = !mirrorX;
+        mirrorBtn.classList.toggle('active', mirrorX);
+        renderCanvas();
+      });
+
+      function doUndo() {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5' || cur.undoStack.length === 0) return;
+        cur.redoStack.push([...cur.pixels]);
+        cur.pixels = cur.undoStack.pop()!;
+        cur.height = cur.pixels.length;
+        cur.width = cur.pixels[0]?.length ?? cur.width;
+        syncSizeButtons(cur);
+        commitPixelChange(cur);
+      }
+
+      function doRedo() {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5' || cur.redoStack.length === 0) return;
+        cur.undoStack.push([...cur.pixels]);
+        cur.pixels = cur.redoStack.pop()!;
+        cur.height = cur.pixels.length;
+        cur.width = cur.pixels[0]?.length ?? cur.width;
+        syncSizeButtons(cur);
+        commitPixelChange(cur);
+      }
+
+      document.getElementById('btn-undo')?.addEventListener('click', doUndo);
+      document.getElementById('btn-redo')?.addEventListener('click', doRedo);
+
+      document.getElementById('btn-clear-grid')?.addEventListener('click', () => {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        pushUndo(cur, [...cur.pixels]);
+        const fillChar = getTransparentKey(cur);
+        cur.pixels = Array.from({ length: cur.height }, () => fillChar.repeat(cur.width));
+        commitPixelChange(cur);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) doRedo();
+          else doUndo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          doRedo();
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (k === 'b') setTool('pencil');
+        else if (k === 'e') setTool('eraser');
+        else if (k === 'g') setTool('fill');
+        else if (k === 'i') setTool('eyedropper');
+        else if (k === 'm') mirrorBtn?.click();
+      });
+
+      // Custom Segmented Size Switcher
+      document.querySelectorAll<HTMLButtonElement>('#size-seg-group .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cur = getActive();
+          if (!cur || cur.kind !== 'json5') return;
+          const n = Number(btn.dataset.size);
+          if (!n || (cur.width === n && cur.height === n)) return;
+          pushUndo(cur, [...cur.pixels]);
+          const fillChar = getTransparentKey(cur);
+          if (!(fillChar in cur.palette)) cur.palette[fillChar] = null;
+          const nextPixels: string[] = [];
+          for (let y = 0; y < n; y++) {
+            const oldRow = cur.pixels[y] ?? '';
+            let row = oldRow.slice(0, n);
+            if (row.length < n) row += fillChar.repeat(n - row.length);
+            nextPixels.push(row);
+          }
+          cur.width = n;
+          cur.height = n;
+          cur.pixels = nextPixels;
+          syncSizeButtons(cur);
+          commitPixelChange(cur);
+        });
+      });
+
+      // Collapsible In-Game Preview (collapsed by default)
+      const previewStrip = document.getElementById('live-preview-strip')!;
+      const previewToggleBtn = document.getElementById('btn-toggle-preview') as HTMLButtonElement;
+
+      previewToggleBtn?.addEventListener('click', () => {
+        const willShow = previewStrip.classList.contains('hidden');
+        previewStrip.classList.toggle('hidden', !willShow);
+        previewToggleBtn.classList.toggle('active', willShow);
+        previewToggleBtn.setAttribute('aria-expanded', String(willShow));
+      });
+
+      // Collapsible Source Panel (collapsed by default)
+      const sourceCard = document.getElementById('source-editor-card')!;
+      const sourceToggleBtn = document.getElementById('btn-toggle-source') as HTMLButtonElement;
+      const sourceToggleLabel = document.getElementById('source-toggle-label')!;
+
+      sourceToggleBtn?.addEventListener('click', () => {
+        const willShow = sourceCard.classList.contains('hidden');
+        sourceCard.classList.toggle('hidden', !willShow);
+        json5Pane.classList.toggle('is-source-collapsed', !willShow);
+        sourceToggleBtn.classList.toggle('active', willShow);
+        sourceToggleBtn.setAttribute('aria-expanded', String(willShow));
+        sourceToggleLabel.textContent = willShow
+          ? (sourceToggleBtn.dataset.hideText ?? 'Hide Source')
+          : (sourceToggleBtn.dataset.showText ?? 'Source');
+      });
+
+      // Custom Segmented Export Format Switcher (.json | .json5)
+      document.querySelectorAll<HTMLButtonElement>('#format-seg-group .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          jsonFormat = btn.dataset.format === 'json5' ? 'json5' : 'json';
+          document.querySelectorAll<HTMLButtonElement>('#format-seg-group .seg-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.format === jsonFormat);
+          });
+          for (const item of icons) {
+            if (item.kind === 'json5') {
+              item.rawJson5 = serializeIcon(item.width, item.height, item.palette, item.pixels);
+            }
+          }
+          const cur = getActive();
+          if (cur && cur.kind === 'json5') {
+            jsonTextarea.value = cur.rawJson5;
+            setStatusOk();
+          }
+          renderIconTabs();
+        });
+      });
+
+      // Palette Color Adder (Theme Tokens + Presets + Custom HSV)
+      function addPaletteColor(val: string) {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        const normalized = val.trim();
+        const existing = Object.entries(cur.palette).find(([, v]) => v?.toLowerCase() === normalized.toLowerCase());
+        if (existing) {
+          activeSymbol = existing[0];
+          if (currentTool === 'eraser') setTool('pencil');
+          renderPalette();
+          return;
+        }
+        const candidates = 'bcdefghjklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const sym = [...candidates].find((c) => !(c in cur.palette));
+        if (!sym) return;
+        cur.palette[sym] = normalized;
+        activeSymbol = sym;
+        if (currentTool === 'eraser') setTool('pencil');
+        cur.rawJson5 = serializeIcon(cur.width, cur.height, cur.palette, cur.pixels);
+        jsonTextarea.value = cur.rawJson5;
+        renderPalette();
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-add-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.addVal;
+          if (val) addPaletteColor(val);
+        });
+      });
+
+      /* ===================================================================
+         Custom Built-in HSV Color Picker (Zero native <input type="color">)
+         =================================================================== */
+      const hsvPanel = document.getElementById('hsv-panel')!;
+      const hsvSvCanvas = document.getElementById('hsv-sv-canvas') as HTMLCanvasElement;
+      const hsvSvCtx = hsvSvCanvas.getContext('2d')!;
+      const hsvCursor = document.getElementById('hsv-cursor')!;
+      const hsvHueWrap = document.getElementById('hsv-hue-wrap')!;
+      const hsvHueThumb = document.getElementById('hsv-hue-thumb')!;
+      const hsvPreviewDot = document.getElementById('hsv-preview-dot')!;
+      const hsvHexInput = document.getElementById('hsv-hex-input') as HTMLInputElement;
+
+      let hue = 338;
+      let sat = 0.32;
+      let val = 1.0;
+
+      function hsvToHex(h: number, s: number, v: number): string {
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) [r, g, b] = [c, x, 0];
+        else if (h < 120) [r, g, b] = [x, c, 0];
+        else if (h < 180) [r, g, b] = [0, c, x];
+        else if (h < 240) [r, g, b] = [0, x, c];
+        else if (h < 300) [r, g, b] = [x, 0, c];
+        else [r, g, b] = [c, 0, x];
+        const toHex = (n: number) => Math.round((n + m) * 255).toString(16).padStart(2, '0').toUpperCase();
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      }
+
+      function renderHsvPicker() {
+        const w = hsvSvCanvas.width;
+        const h = hsvSvCanvas.height;
+        hsvSvCtx.fillStyle = `hsl(${hue}, 100%, 50%)`;
+        hsvSvCtx.fillRect(0, 0, w, h);
+        const whiteGrad = hsvSvCtx.createLinearGradient(0, 0, w, 0);
+        whiteGrad.addColorStop(0, '#ffffff');
+        whiteGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        hsvSvCtx.fillStyle = whiteGrad;
+        hsvSvCtx.fillRect(0, 0, w, h);
+        const blackGrad = hsvSvCtx.createLinearGradient(0, 0, 0, h);
+        blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        blackGrad.addColorStop(1, '#000000');
+        hsvSvCtx.fillStyle = blackGrad;
+        hsvSvCtx.fillRect(0, 0, w, h);
+
+        hsvCursor.style.left = `${sat * 100}%`;
+        hsvCursor.style.top = `${(1 - val) * 100}%`;
+        hsvHueThumb.style.left = `${(hue / 360) * 100}%`;
+        const hex = hsvToHex(hue, sat, val);
+        hsvPreviewDot.style.backgroundColor = hex;
+        hsvHexInput.value = hex;
+      }
+
+      function pickSvFromEvent(e: PointerEvent) {
+        const rect = hsvSvCanvas.getBoundingClientRect();
+        sat = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        val = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+        renderHsvPicker();
+      }
+
+      function pickHueFromEvent(e: PointerEvent) {
+        const rect = hsvHueWrap.getBoundingClientRect();
+        hue = Math.max(0, Math.min(359, ((e.clientX - rect.left) / rect.width) * 360));
+        renderHsvPicker();
+      }
+
+      let draggingSv = false;
+      let draggingHue = false;
+      hsvSvCanvas.addEventListener('pointerdown', (e) => {
+        draggingSv = true;
+        hsvSvCanvas.setPointerCapture(e.pointerId);
+        pickSvFromEvent(e);
+      });
+      hsvSvCanvas.addEventListener('pointermove', (e) => { if (draggingSv) pickSvFromEvent(e); });
+      hsvHueWrap.addEventListener('pointerdown', (e) => {
+        draggingHue = true;
+        hsvHueWrap.setPointerCapture(e.pointerId);
+        pickHueFromEvent(e);
+      });
+      hsvHueWrap.addEventListener('pointermove', (e) => { if (draggingHue) pickHueFromEvent(e); });
+      window.addEventListener('pointerup', () => { draggingSv = false; draggingHue = false; });
+
+      const hsvAnchor = document.getElementById('hsv-anchor')!;
+      const hsvToggleBtn = document.getElementById('btn-toggle-hsv')!;
+
+      function closeHsvPopover() {
+        hsvPanel.classList.add('hidden');
+        hsvToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      hsvToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = hsvPanel.classList.contains('hidden');
+        if (opening) {
+          hsvPanel.classList.remove('hidden');
+          hsvToggleBtn.setAttribute('aria-expanded', 'true');
+          renderHsvPicker();
+        } else {
+          closeHsvPopover();
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (hsvPanel.classList.contains('hidden')) return;
+        const target = e.target as Node | null;
+        if (target && !hsvAnchor.contains(target)) {
+          closeHsvPopover();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !hsvPanel.classList.contains('hidden')) {
+          closeHsvPopover();
+        }
+      });
+
+      hsvHexInput.addEventListener('input', () => {
+        const v = hsvHexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v) || /^#[0-9a-fA-F]{8}$/.test(v)) {
+          hsvPreviewDot.style.backgroundColor = resolveThemeColor(v) ?? v;
+        }
+      });
+
+      document.getElementById('btn-add-hsv-color')?.addEventListener('click', () => {
+        const v = hsvHexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v) || /^#[0-9a-fA-F]{8}$/.test(v)) {
+          addPaletteColor(v.toUpperCase());
+          closeHsvPopover();
+        }
+      });
+
+      // Live JSON/JSON5 -> Canvas sync
+      jsonTextarea.addEventListener('input', () => {
+        const cur = getActive();
+        if (!cur || cur.kind !== 'json5') return;
+        cur.rawJson5 = jsonTextarea.value;
+        try {
+          const parsed = validateAndParseIconJson5(cur.rawJson5);
+          cur.width = parsed.width;
+          cur.height = parsed.height;
+          cur.palette = parsed.palette;
+          cur.pixels = parsed.pixels;
+          syncSizeButtons(cur);
+          setStatusOk();
+          renderPalette();
+          renderCanvas();
+          renderIconTabs();
+        } catch (err) {
+          setStatusErr(err instanceof Error ? err.message : 'Syntax error');
+        }
+      });
+
+      // Metadata inputs
+      packNsInput.addEventListener('input', updateFullIdPreview);
+      iconIdInput.addEventListener('input', () => {
+        const cur = getActive();
+        if (!cur) return;
+        cur.id = iconIdInput.value;
+        updateFullIdPreview();
+        renderIconTabs();
+      });
+      iconZhInput.addEventListener('input', () => {
+        const cur = getActive();
+        if (cur) {
+          cur.zhName = iconZhInput.value;
+          renderIconTabs();
+        }
+      });
+      iconEnInput.addEventListener('input', () => {
+        const cur = getActive();
+        if (cur) {
+          cur.enName = iconEnInput.value;
+          renderIconTabs();
+        }
+      });
+
+      // Add new pixel icon
+      document.getElementById('btn-add-json')?.addEventListener('click', () => {
+        const item = createDefaultJsonIcon(`icon_${icons.length + 1}`, '', '');
+        icons.push(item);
+        activeUid = item.uid;
+        syncEditorToActive();
+      });
+
+      // Upload & Drag-Drop PNG
+      async function readPngFile(file: File): Promise<{ bytes: Uint8Array; dataUrl: string; width: number; height: number }> {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.readAsDataURL(file);
+        });
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = dataUrl;
+        });
+        return { bytes, dataUrl, width: img.naturalWidth, height: img.naturalHeight };
+      }
+
+      async function importPngFiles(files: File[]) {
+        for (const file of files) {
+          if (!file.name.toLowerCase().endsWith('.png') && file.type !== 'image/png') continue;
+          const { bytes, dataUrl, width, height } = await readPngFile(file);
+          const baseName = sanitizeId(file.name.replace(/\.png$/i, '')) || `png_${icons.length + 1}`;
+          const item: PngIconItem = {
+            uid: crypto.randomUUID?.() ?? String(Date.now() + Math.random()),
+            kind: 'png',
+            id: baseName,
+            zhName: '',
+            enName: '',
+            width,
+            height,
+            bytes,
+            dataUrl,
+          };
+          icons.push(item);
+          activeUid = item.uid;
+        }
+        syncEditorToActive();
+      }
+
+      document.getElementById('input-upload-png')?.addEventListener('change', async (e) => {
+        const input = e.target as HTMLInputElement;
+        await importPngFiles(Array.from(input.files ?? []));
+        input.value = '';
+      });
+
+      const dropzone = document.getElementById('studio-dropzone')!;
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+      dropzone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        const files = Array.from(e.dataTransfer?.files ?? []);
+        if (files.length > 0) await importPngFiles(files);
+      });
+
+      document.getElementById('input-replace-png')?.addEventListener('change', async (e) => {
+        const input = e.target as HTMLInputElement;
+        const file = input.files?.[0];
+        const cur = getActive();
+        if (!file || !cur || cur.kind !== 'png') return;
+        const { bytes, dataUrl, width, height } = await readPngFile(file);
+        cur.bytes = bytes;
+        cur.dataUrl = dataUrl;
+        cur.width = width;
+        cur.height = height;
+        input.value = '';
+        syncEditorToActive();
+      });
+
+      // Pack cover icon (pack.png)
+      const packIconPreview = document.getElementById('pack-icon-preview') as HTMLImageElement;
+      const packIconPlaceholder = document.getElementById('pack-icon-placeholder')!;
+      const btnClearPackIcon = document.getElementById('btn-clear-pack-icon')!;
+
+      document.getElementById('input-pack-icon')?.addEventListener('change', async (e) => {
+        const input = e.target as HTMLInputElement;
+        const file = input.files?.[0];
+        if (!file) return;
+        const { bytes, dataUrl } = await readPngFile(file);
+        packIconBytes = bytes;
+        packIconPreview.src = dataUrl;
+        packIconPreview.classList.remove('hidden');
+        packIconPlaceholder.classList.add('hidden');
+        btnClearPackIcon.classList.remove('hidden');
+        input.value = '';
+      });
+
+      btnClearPackIcon.addEventListener('click', () => {
+        packIconBytes = null;
+        packIconPreview.removeAttribute('src');
+        packIconPreview.classList.add('hidden');
+        packIconPlaceholder.classList.remove('hidden');
+        btnClearPackIcon.classList.add('hidden');
+      });
+
+      /* ===================================================================
+         Pure Client-Side ZIP Builder (Store / Zero-Dependency, UTF-8 + CRC32)
+         =================================================================== */
+      const CRC_TABLE = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[i] = c >>> 0;
+      }
+
+      function crc32(data: Uint8Array): number {
+        let crc = 0xffffffff;
+        for (let i = 0; i < data.length; i++) crc = CRC_TABLE[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZip(entries: Array<{ path: string; data: Uint8Array }>): Blob {
+        const enc = new TextEncoder();
+        const localParts: Uint8Array[] = [];
+        const centralParts: Uint8Array[] = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = enc.encode(entry.path);
+          const data = entry.data;
+          const sum = crc32(data);
+
+          const local = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(local);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint32(14, sum, true);
+          lv.setUint32(18, data.length, true);
+          lv.setUint32(22, data.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          new Uint8Array(local, 30).set(nameBytes);
+          localParts.push(new Uint8Array(local), data);
+
+          const central = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(central);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint32(16, sum, true);
+          cv.setUint32(20, data.length, true);
+          cv.setUint32(24, data.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(central, 46).set(nameBytes);
+          centralParts.push(new Uint8Array(central));
+
+          offset += 30 + nameBytes.length + data.length;
+        }
+
+        const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+      }
+
+      document.getElementById('btn-download-zip')?.addEventListener('click', () => {
+        if (icons.length === 0) return;
+        const enc = new TextEncoder();
+        const ns = sanitizeNs(packNsInput.value);
+        const packName = (packNameInput.value.trim() || 'erbium-icons').replace(/[\\/:*?"<>|]/g, '-');
+        const desc = packDescInput.value.trim() || 'Erbium Icon Pack';
+
+        const files: Array<{ path: string; data: Uint8Array }> = [];
+        const mcmeta = {
+          pack: {
+            pack_format: 15,
+            supported_formats: { min_inclusive: 15, max_inclusive: 99 },
+            min_format: 15,
+            max_format: 99,
+            description: desc,
+          },
+        };
+        files.push({ path: 'pack.mcmeta', data: enc.encode(JSON.stringify(mcmeta, null, 2) + '\n') });
+        if (packIconBytes) files.push({ path: 'pack.png', data: packIconBytes });
+
+        const zhLang: Record<string, string> = {};
+        const enLang: Record<string, string> = {};
+
+        for (const item of icons) {
+          const id = sanitizeId(item.id) || 'icon';
+          if (item.kind === 'png') {
+            files.push({ path: `assets/${ns}/erbium/icons/${id}.png`, data: item.bytes });
+          } else {
+            files.push({ path: `assets/${ns}/erbium/icons/${id}.${jsonFormat}`, data: enc.encode(item.rawJson5) });
+          }
+          if (item.zhName.trim()) zhLang[`erbium.icon.${ns}:${id}`] = item.zhName.trim();
+          if (item.enName.trim()) enLang[`erbium.icon.${ns}:${id}`] = item.enName.trim();
+        }
+
+        if (Object.keys(zhLang).length > 0) {
+          files.push({ path: `assets/${ns}/lang/zh_cn.json`, data: enc.encode(JSON.stringify(zhLang, null, 2) + '\n') });
+        }
+        if (Object.keys(enLang).length > 0) {
+          files.push({ path: `assets/${ns}/lang/en_us.json`, data: enc.encode(JSON.stringify(enLang, null, 2) + '\n') });
+        }
+
+        const blob = buildZip(files);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${packName}.zip`;
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // Init
+      applyTheme(getStoredMode());
+      syncEditorToActive();
+    </script>
+
+    <style is:global>
+      /*
+       * SPDX-License-Identifier: MPL-2.0
+       * Copyright (c) 2026 ZCT Studio
+       * Erbium native color palette tokens derived from ZCT-Studio/erbium (MPL-2.0).
+       */
+      :root,
+      [data-theme='dark'] {
+        --bg: #160f15;
+        --bg-sidebar: #140d14;
+        --bg-surface: #221620;
+        --bg-surface-hover: #2d1d2b;
+        --bg-active: #54334a;
+        --ink: #ffedf5;
+        --muted: #d3a4ba;
+        --dim: #a67d93;
+        --accent: #ffadc9;
+        --accent-ink: #1a0d16;
+        --border: rgba(101, 68, 88, 0.56);
+        --border-strong: #9b637e;
+        --err: #ff636d;
+      }
+
+      [data-theme='light'] {
+        --bg: #f8edf3;
+        --bg-sidebar: #f3dce8;
+        --bg-surface: #fbf3f7;
+        --bg-surface-hover: #f3dce8;
+        --bg-active: #eed3e2;
+        --ink: #492b3c;
+        --muted: #7f526c;
+        --dim: #9b718a;
+        --accent: #c83d7b;
+        --accent-ink: #fff8fc;
+        --border: rgba(207, 165, 190, 0.72);
+        --border-strong: #c83d7b;
+        --err: #c62848;
+      }
+
+      :root {
+        --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      button, input, textarea { font-family: inherit; color: inherit; }
+      .hidden { display: none !important; }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: 60px;
+        background-color: var(--bg-sidebar);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
+        max-width: 1240px;
+        height: 100%;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-wrap { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+      .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 1.15rem; font-weight: 800; }
+      .brand-icon { width: 26px; height: 26px; object-fit: contain; display: block; }
+      .commit-hash { font-family: var(--font-mono); font-size: 0.75rem; color: var(--dim); transition: color 150ms ease; }
+      .commit-hash:hover { color: var(--accent); text-decoration: underline; }
+
+      .header-center { justify-self: center; display: inline-flex; align-items: center; gap: 12px; }
+      .studio-title { font-weight: 700; font-size: 0.95rem; }
+      .doc-pill {
+        font-size: 0.8rem; color: var(--accent); padding: 3px 9px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg-surface);
+      }
+      .doc-pill:hover { border-color: var(--border-strong); }
+
+      .header-controls { justify-self: end; display: inline-flex; align-items: center; gap: 8px; }
+      .icon-link {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg-surface); color: var(--muted);
+      }
+      .icon-link:hover { border-color: var(--border-strong); color: var(--ink); }
+
+      .segmented {
+        display: inline-flex; align-items: stretch; height: 34px; padding: 2px;
+        border-radius: 6px; border: 1px solid var(--border); background-color: var(--bg-surface);
+      }
+      .segmented a {
+        display: inline-flex; align-items: center; padding: 0 9px; border-radius: 4px;
+        font-size: 0.82rem; color: var(--muted);
+      }
+      .segmented a.active { background-color: var(--bg-active); color: var(--ink); }
+
+      .theme-toggle {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        width: 124px; height: 34px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg-surface); font-size: 0.82rem; cursor: pointer;
+      }
+      .theme-swatch { width: 9px; height: 9px; border-radius: 50%; background-color: var(--accent); }
+      .theme-toggle[data-mode='auto'] .theme-swatch { background: linear-gradient(135deg, var(--accent) 50%, var(--dim) 50%); }
+
+      /* Main Layout */
+      .studio-main {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 18px 20px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: outline 150ms ease;
+      }
+      .studio-main.is-dragover {
+        outline: 2px dashed var(--accent);
+        outline-offset: -8px;
+        border-radius: 12px;
+      }
+
+      .pack-bar {
+        display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+        gap: 14px; padding: 14px 18px; border-radius: 12px;
+        background-color: var(--bg-surface); border: 1px solid var(--border);
+      }
+      .pack-cover-box { position: relative; flex: 0 0 auto; }
+      .pack-cover-btn {
+        display: flex; align-items: center; justify-content: center; width: 58px; height: 58px;
+        border-radius: 9px; border: 1px dashed var(--border-strong); background-color: var(--bg);
+        cursor: pointer; overflow: hidden;
+      }
+      .pack-cover-btn:hover { border-style: solid; background-color: var(--bg-surface-hover); }
+      #pack-icon-preview { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+      .pack-cover-placeholder {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        color: var(--muted); font-family: var(--font-mono); font-size: 0.62rem;
+      }
+      .pack-cover-clear {
+        position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+        border: 1px solid var(--border-strong); background-color: var(--bg-surface); color: var(--ink);
+        font-size: 0.85rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      }
+
+      .pack-fields { flex: 1 1 540px; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; }
+      .field { display: flex; flex-direction: column; gap: 4px; }
+      .field > span { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .field code { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
+      .field input {
+        height: 36px; padding: 0 10px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg); font-size: 0.875rem; outline: none;
+      }
+      .field input:focus, .json5-textarea:focus, #hsv-hex-input:focus { border-color: var(--border-strong); }
+
+      .btn-primary {
+        height: 36px; padding: 0 18px; border: none; border-radius: 7px;
+        background-color: var(--accent); color: var(--accent-ink);
+        font-weight: 700; font-size: 0.875rem; cursor: pointer; white-space: nowrap;
+      }
+      .btn-secondary, .btn-ghost {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 34px; padding: 0 12px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg-surface);
+        color: var(--ink); font-size: 0.84rem; cursor: pointer; white-space: nowrap;
+      }
+      .btn-sm { height: 30px; padding: 0 12px; font-size: 0.8rem; }
+      .btn-xs { height: 28px; padding: 0 9px; font-size: 0.76rem; }
+      .btn-secondary:hover, .btn-ghost:hover { border-color: var(--border-strong); background-color: var(--bg-surface-hover); }
+
+      /* Workspace: Left Searchable Icon List + Right Active Editor */
+      .studio-workspace {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+
+      .workspace-main {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .icon-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 13px;
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        max-height: calc(100vh - 150px);
+        position: sticky;
+        top: 74px;
+      }
+
+      .icon-sidebar-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .icon-sidebar-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .icon-sidebar-title em {
+        font-style: normal;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--accent);
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0 6px;
+      }
+
+      .icon-sidebar-btns {
+        display: inline-flex;
+        gap: 5px;
+      }
+
+      .icon-search-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding: 0 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        color: var(--muted);
+      }
+
+      .icon-search-wrap:focus-within {
+        border-color: var(--border-strong);
+      }
+
+      .icon-search-wrap input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 0.8rem;
+        color: var(--ink);
+      }
+
+      .icon-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        overflow-y: auto;
+        min-height: 80px;
+        padding-right: 2px;
+      }
+
+      .icon-list-empty {
+        padding: 18px 8px;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--dim);
+      }
+
+      .icon-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 8px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background-color: transparent;
+        cursor: pointer;
+        transition: background-color 130ms ease, border-color 130ms ease;
+      }
+
+      .icon-row:hover {
+        background-color: var(--bg-surface-hover);
+        border-color: var(--border);
+      }
+
+      .icon-row.active {
+        background-color: var(--bg-active);
+        border-color: var(--accent);
+      }
+
+      .icon-row-thumb {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+      }
+
+      .icon-row-thumb img {
+        image-rendering: pixelated;
+        display: block;
+      }
+
+      .icon-row-info {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .icon-row-id {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .icon-row-sub {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.7rem;
+        color: var(--muted);
+        overflow: hidden;
+      }
+
+      .icon-row-sub em {
+        font-style: normal;
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        color: var(--dim);
+        padding: 0 4px;
+        border-radius: 3px;
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .icon-row-sub span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .icon-row-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        opacity: 0.55;
+        transition: opacity 130ms ease;
+      }
+
+      .icon-row:hover .icon-row-actions,
+      .icon-row.active .icon-row-actions {
+        opacity: 1;
+      }
+
+      .icon-row-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.85rem;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .icon-row-btn:hover {
+        background-color: var(--bg);
+        color: var(--ink);
+      }
+
+      .icon-row-btn.is-del:hover {
+        color: var(--err);
+      }
+
+      .meta-bar {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+        padding: 13px 18px; border-radius: 12px; background-color: var(--bg-surface); border: 1px solid var(--border);
+      }
+
+      .editor-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: stretch; }
+      .editor-grid.is-source-collapsed { grid-template-columns: 1fr; }
+      .source-toggle-btn { font-family: var(--font-mono); gap: 5px; }
+      .source-toggle-btn.active { border-color: var(--accent); background-color: var(--bg-active); color: var(--ink); }
+      .editor-card {
+        display: flex; flex-direction: column; gap: 12px; padding: 16px 18px;
+        border-radius: 12px; background-color: var(--bg-surface); border: 1px solid var(--border);
+      }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .card-head h2 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+      .canvas-tools { display: inline-flex; align-items: center; gap: 10px; }
+
+      /* Custom Segmented Controls (replaces native <select>) */
+      .seg-group {
+        display: inline-flex; padding: 2px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg);
+      }
+      .seg-btn {
+        border: none; background: transparent; color: var(--muted);
+        padding: 3px 9px; border-radius: 4px; font-family: var(--font-mono);
+        font-size: 0.76rem; font-weight: 600; cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+      .seg-btn:hover { color: var(--ink); }
+      .seg-btn.active { background-color: var(--bg-active); color: var(--ink); }
+
+      /* Drawing Toolbar */
+      .draw-toolbar {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      }
+      .tool-group {
+        display: inline-flex; gap: 4px; padding: 3px; border-radius: 8px;
+        border: 1px solid var(--border); background-color: var(--bg);
+      }
+      .tool-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 32px; height: 30px; border: none; border-radius: 5px;
+        background: transparent; color: var(--muted); cursor: pointer;
+        transition: background-color 130ms ease, color 130ms ease;
+      }
+      .tool-btn:hover { background-color: var(--bg-surface-hover); color: var(--ink); }
+      .tool-btn.active { background-color: var(--accent); color: var(--accent-ink); }
+
+      .canvas-stage {
+        display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+        padding: 12px; border-radius: 10px; background-color: var(--bg); border: 1px solid var(--border);
+      }
+      #pixel-canvas {
+        width: min(300px, 100%); height: auto; aspect-ratio: 1 / 1;
+        image-rendering: pixelated; cursor: crosshair; touch-action: none; border-radius: 4px;
+      }
+
+      .live-preview-strip {
+        display: flex; flex-direction: column; gap: 10px; min-width: 124px;
+      }
+      .preview-caption { font-size: 0.74rem; color: var(--dim); font-weight: 600; }
+      .preview-chips { display: flex; align-items: flex-end; gap: 10px; }
+      .preview-box {
+        display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+        padding: 8px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-surface);
+      }
+      .preview-box canvas { image-rendering: pixelated; display: block; }
+      .preview-box em { font-style: normal; font-family: var(--font-mono); font-size: 0.68rem; color: var(--dim); }
+
+      .tpl-row { display: flex; flex-direction: column; gap: 5px; }
+      .tpl-btn {
+        border: 1px solid var(--border); background-color: var(--bg-surface); color: var(--muted);
+        border-radius: 5px; padding: 4px 9px; font-size: 0.76rem; cursor: pointer; text-align: left;
+      }
+      .tpl-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+
+      /* Custom Color Studio */
+      .color-section { display: flex; flex-direction: column; gap: 7px; }
+      .section-subhead {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.76rem; color: var(--muted); font-weight: 600;
+      }
+      .mini-toggle {
+        border: 1px solid var(--border); background-color: var(--bg); color: var(--accent);
+        border-radius: 5px; padding: 2px 8px; font-size: 0.74rem; cursor: pointer;
+      }
+      .mini-toggle:hover { border-color: var(--border-strong); }
+
+      .palette-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+      .pal-chip {
+        display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px;
+        border-radius: 6px; border: 1px solid var(--border); background-color: var(--bg);
+        font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer;
+      }
+      .pal-chip.active { border-color: var(--accent); background-color: var(--bg-active); }
+      .pal-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.2); }
+      .pal-swatch.is-transparent { background: repeating-conic-gradient(#777 0% 25%, transparent 0% 50%) 50% / 8px 8px; }
+
+      .theme-token-row { display: flex; flex-wrap: wrap; gap: 6px; }
+      .token-pill {
+        display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px;
+        border-radius: 999px; border: 1px solid var(--border); background-color: var(--bg);
+        font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); cursor: pointer;
+      }
+      .token-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+      .token-pill i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); }
+
+      .preset-swatch-row { display: flex; flex-wrap: wrap; gap: 7px; }
+      .preset-dot {
+        width: 22px; height: 22px; border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
+        transition: transform 120ms ease, border-color 120ms ease;
+      }
+      .preset-dot:hover { transform: scale(1.14); border-color: var(--accent); }
+
+      /* Floating HSV Tooltip Popover */
+      .hsv-anchor {
+        position: relative;
+        display: inline-flex;
+      }
+      .hsv-popover {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 10px);
+        z-index: 60;
+        width: min(272px, calc(100vw - 40px));
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-surface);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      }
+      .hsv-popover::after {
+        content: '';
+        position: absolute;
+        right: 18px;
+        bottom: -6px;
+        width: 10px;
+        height: 10px;
+        background-color: var(--bg-surface);
+        border-right: 1px solid var(--border-strong);
+        border-bottom: 1px solid var(--border-strong);
+        transform: rotate(45deg);
+      }
+      .hsv-sv-wrap { position: relative; width: 100%; height: 120px; border-radius: 6px; overflow: hidden; cursor: crosshair; touch-action: none; }
+      #hsv-sv-canvas { width: 100%; height: 100%; display: block; }
+      .hsv-cursor {
+        position: absolute; width: 12px; height: 12px; border-radius: 50%;
+        border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+        transform: translate(-50%, -50%); pointer-events: none;
+      }
+      .hsv-hue-wrap { position: relative; height: 14px; border-radius: 999px; cursor: ew-resize; touch-action: none; }
+      .hsv-hue-bar {
+        width: 100%; height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+      }
+      .hsv-hue-thumb {
+        position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%;
+        border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+        transform: translate(-50%, -50%); pointer-events: none;
+      }
+      .hsv-foot { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .hsv-preview-dot { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-strong); flex-shrink: 0; }
+      #hsv-hex-input {
+        flex: 1 1 0; min-width: 0; width: 0; height: 30px; padding: 0 9px; border-radius: 6px;
+        border: 1px solid var(--border); background-color: var(--bg-surface);
+        font-family: var(--font-mono); font-size: 0.8rem; outline: none;
+      }
+      #btn-add-hsv-color { flex-shrink: 0; }
+
+      .json-status { font-family: var(--font-mono); font-size: 0.76rem; }
+      .json-status.is-ok { color: var(--accent); }
+      .json-status.is-err { color: var(--err); }
+
+      .json5-textarea {
+        flex: 1 1 auto; min-height: 460px; padding: 12px 14px; border-radius: 8px;
+        border: 1px solid var(--border); background-color: var(--bg);
+        font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55;
+        resize: vertical; outline: none;
+      }
+
+      .png-stage {
+        display: flex; flex-direction: column; align-items: center; gap: 12px;
+        padding: 28px; border-radius: 10px; background-color: var(--bg); border: 1px solid var(--border);
+      }
+      #png-preview-img {
+        max-width: 192px; max-height: 192px; image-rendering: pixelated;
+        border: 1px solid var(--border); border-radius: 6px;
+        background: repeating-conic-gradient(rgba(128, 128, 128, 0.2) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+      }
+      .png-meta { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
+      .studio-hint { margin: 0; font-size: 0.8rem; color: var(--dim); text-align: center; }
+
+      @media (max-width: 1080px) {
+        .studio-workspace {
+          grid-template-columns: 1fr;
+        }
+        .icon-sidebar {
+          position: static;
+          max-height: 240px;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .pack-fields, .meta-bar, .editor-grid { grid-template-columns: 1fr; }
+        .live-preview-strip { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; justify-content: space-between; }
+        .tpl-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+        .json5-textarea { min-height: 280px; }
+      }
+
+      @media (max-width: 720px) {
+        .header-inner { padding: 0 12px; display: flex; justify-content: space-between; }
+        .brand-text, .commit-hash, .doc-pill, .theme-label { display: none; }
+        .header-controls { gap: 6px; }
+        .icon-link, .theme-toggle { width: 32px; height: 32px; }
+        .segmented { height: 32px; }
+        .studio-main { padding: 12px; }
+      }
+    </style>
+  </body>
+</html>
