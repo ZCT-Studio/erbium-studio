@@ -11,6 +11,7 @@ const isEn = lang === 'en';
 const commitHash = getCommitHash();
 
 const homeHref = isEn ? 'https://er.zct-studio.cn/en-us/' : 'https://er.zct-studio.cn/zh-cn/';
+const wikiHref = isEn ? 'https://wiki.er.zct-studio.cn/en-us/' : 'https://wiki.er.zct-studio.cn/zh-cn/';
 const studioZhHref = `${base}/zh-cn/`;
 const studioEnHref = `${base}/en-us/`;
 const docHref = isEn
@@ -123,6 +124,18 @@ const t = isEn
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{t.pageTitle}</title>
     <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#f8edf3" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Erbium Studio" />
+    <meta property="og:title" content={t.pageTitle} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:image" content={isEn ? 'https://studio.er.zct-studio.cn/og/en-us.png' : 'https://studio.er.zct-studio.cn/og/zh-cn.png'} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.pageTitle} />
+    <meta name="twitter:description" content={t.description} />
+    <meta name="twitter:image" content={isEn ? 'https://studio.er.zct-studio.cn/og/en-us.png' : 'https://studio.er.zct-studio.cn/og/zh-cn.png'} />
     <link rel="icon" type="image/png" href={`${base}/proprietary/erbium-logo.png`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -151,6 +164,7 @@ const t = isEn
             <img class="brand-icon" src={`${base}/proprietary/erbium-logo.png`} alt="Erbium" width="26" height="26" />
             <span class="brand-text">Erbium</span>
           </a>
+          <span class="brand-studio">Studio</span>
           <a
             href={`https://github.com/ZCT-Studio/erbium-studio/commit/${commitHash}`}
             target="_blank"
@@ -168,7 +182,7 @@ const t = isEn
         </div>
 
         <div class="header-controls">
-          <a href={docHref} class="icon-link" aria-label={t.docLink} title={t.docLink}>
+          <a href={wikiHref} class="icon-link" aria-label={isEn ? 'Wiki Docs' : 'Wiki 文档'} title={isEn ? 'Wiki Docs' : 'Wiki 文档'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
@@ -1852,6 +1866,15 @@ const t = isEn
       .brand-wrap { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
       .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 1.15rem; font-weight: 800; }
       .brand-icon { width: 26px; height: 26px; object-fit: contain; display: block; }
+      .brand-studio {
+        color: var(--accent);
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-inline-start: -3px;
+        user-select: none;
+        cursor: default;
+      }
       .commit-hash { font-family: var(--font-mono); font-size: 0.75rem; color: var(--dim); transition: color 150ms ease; }
       .commit-hash:hover { color: var(--accent); text-decoration: underline; }
 
@@ -2390,7 +2413,7 @@ const t = isEn
 
       @media (max-width: 720px) {
         .header-inner { padding: 0 12px; display: flex; justify-content: space-between; }
-        .brand-text, .commit-hash, .doc-pill, .theme-label { display: none; }
+        .brand-text, .brand-studio, .commit-hash, .doc-pill, .theme-label { display: none; }
         .header-controls { gap: 6px; }
         .icon-link, .theme-toggle { width: 32px; height: 32px; }
         .segmented { height: 32px; }
