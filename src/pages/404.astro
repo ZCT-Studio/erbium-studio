@@ -1,5 +1,6 @@
 ---
 import ErinPeek from '../components/ErinPeek.astro';
+import MirrorHelper from '../components/MirrorHelper.astro';
 import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -144,8 +145,8 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
 
         <div class="nf-actions">
           <a href={`${base}/zh-cn/`} class="nf-btn nf-btn-primary" id="nf-home">返回首页</a>
-          <a href="https://er.zct-studio.cn/zh-cn/download/" class="nf-btn nf-btn-secondary" id="nf-dl">主站下载</a>
-          <a href="https://wiki.er.zct-studio.cn/zh-cn/" class="nf-btn nf-btn-secondary" id="nf-wiki">Wiki 文档</a>
+          <a href="https://er.zct-studio.cn/zh-cn/download/" data-domain-href="https://${domain}/zh-cn/download/" class="nf-btn nf-btn-secondary" id="nf-dl">主站下载</a>
+          <a href="https://wiki.er.zct-studio.cn/zh-cn/" data-domain-href="https://wiki.${domain}/zh-cn/" class="nf-btn nf-btn-secondary" id="nf-wiki">Wiki 文档</a>
         </div>
       </section>
     </main>
@@ -178,10 +179,12 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
             desc: '链接可能已失效，或者被谁把按键改走了。',
             home: '返回首页',
             homeHref: `${base}/zh-cn/`,
-            dl: '下载中心',
-            dlHref: `${base}/zh-cn/download/`,
+            dl: '主站下载',
+            dlHref: 'https://er.zct-studio.cn/zh-cn/download/',
+            dlTpl: 'https://${domain}/zh-cn/download/',
             wiki: 'Wiki 文档',
             wikiHref: 'https://wiki.er.zct-studio.cn/zh-cn/',
+            wikiTpl: 'https://wiki.${domain}/zh-cn/',
             builtPrefix: '构建于 ',
             themeAuto: '跟随系统',
             themeDark: 'Erbium 深色',
@@ -209,9 +212,11 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
             home: 'Back Home',
             homeHref: `${base}/en-us/`,
             dl: 'Download',
-            dlHref: `${base}/en-us/download/`,
+            dlHref: 'https://er.zct-studio.cn/en-us/download/',
+            dlTpl: 'https://${domain}/en-us/download/',
             wiki: 'Wiki Docs',
             wikiHref: 'https://wiki.er.zct-studio.cn/en-us/',
+            wikiTpl: 'https://wiki.${domain}/en-us/',
             builtPrefix: 'Built on ',
             themeAuto: 'System',
             themeDark: 'Erbium Dark',
@@ -280,9 +285,12 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
           const dlEl = document.getElementById('nf-dl');
           dlEl.textContent = c.dl;
           dlEl.setAttribute('href', c.dlHref);
+          dlEl.setAttribute('data-domain-href', c.dlTpl);
           const wikiEl = document.getElementById('nf-wiki');
           wikiEl.textContent = c.wiki;
           wikiEl.setAttribute('href', c.wikiHref);
+          wikiEl.setAttribute('data-domain-href', c.wikiTpl);
+          window.erbiumApplyDomainLinks?.(wikiEl.parentElement || document);
           document.getElementById('nf-built-prefix').textContent = c.builtPrefix;
 
           const erin = document.querySelector('[data-erin-peek]');
@@ -667,5 +675,6 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
         .nf-main { padding: 36px 16px 32px; }
       }
     </style>
+    <MirrorHelper />
   </body>
 </html>

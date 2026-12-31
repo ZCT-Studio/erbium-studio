@@ -1,5 +1,6 @@
 ---
 import { getCommitHash } from '../lib/buildInfo';
+import MirrorHelper from './MirrorHelper.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -15,8 +16,8 @@ const wikiHref = isEn ? 'https://wiki.er.zct-studio.cn/en-us/' : 'https://wiki.e
 const studioZhHref = `${base}/zh-cn/`;
 const studioEnHref = `${base}/en-us/`;
 const docHref = isEn
-  ? 'https://wiki.er.zct-studio.cn/en-us/custom-content/icon-packs/'
-  : 'https://wiki.er.zct-studio.cn/zh-cn/自定义内容/图标包制作/';
+  ? 'https://wiki.er.zct-studio.cn/en-us/03/02/'
+  : 'https://wiki.er.zct-studio.cn/zh-cn/03/02/';
 
 const t = isEn
   ? {
@@ -160,7 +161,7 @@ const t = isEn
     <header class="site-header">
       <div class="header-inner">
         <div class="brand-wrap" translate="no">
-          <a href={homeHref} class="brand">
+          <a href={homeHref} data-domain-href={isEn ? 'https://${domain}/en-us/' : 'https://${domain}/zh-cn/'} class="brand">
             <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="26" height="26" />
             <span class="brand-text">Erbium</span>
           </a>
@@ -178,11 +179,11 @@ const t = isEn
 
         <div class="header-center">
           <span class="studio-title">{t.title}</span>
-          <a href={docHref} class="doc-pill">{t.docLink} →</a>
+          <a href={docHref} data-domain-href={isEn ? 'https://wiki.${domain}/en-us/03/02/' : 'https://wiki.${domain}/zh-cn/03/02/'} class="doc-pill">{t.docLink} →</a>
         </div>
 
         <div class="header-controls">
-          <a href={wikiHref} class="icon-link" aria-label={isEn ? 'Wiki Docs' : 'Wiki 文档'} title={isEn ? 'Wiki Docs' : 'Wiki 文档'}>
+          <a href={wikiHref} data-domain-href={isEn ? 'https://wiki.${domain}/en-us/' : 'https://wiki.${domain}/zh-cn/'} class="icon-link" aria-label={isEn ? 'Wiki Docs' : 'Wiki 文档'} title={isEn ? 'Wiki Docs' : 'Wiki 文档'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
@@ -2441,5 +2442,6 @@ const t = isEn
         .studio-main { padding: 12px; }
       }
     </style>
+    <MirrorHelper />
   </body>
 </html>
